@@ -75,7 +75,7 @@ package MyRobot {
 | Lifecycle | `lifecycle.sysml` | 15 | Node, LifecycleNode, LifecycleStates (10 states, 25 transitions: 7 requested, 18 guarded on the callback result) |
 | Deployment | `deployment.sysml` | 6 | Executor, Container, CallbackGroup, NodeDeployment |
 | Parameters | `params.sysml` | 5 | ParameterTypeKind (10 values), ParameterDescriptor, ranges |
-| TF2 | `tf2.sysml` | 8 | TFMessage, CoordinateFrame, StaticTransform, DynamicTransform, REP 105 frames |
+| TF2 | `tf2.sysml` | 8 | TFMessage, CoordinateFrame, StaticTransform, DynamicTransform (each naming its broadcasting node), REP 105 frames |
 | Archetypes | `archetypes.sysml` | 8 | 8 abstract node patterns (SensorDriver, Controller, Planner, etc.) |
 | Nav2 | `nav2.sysml` | 29 | 14 Nav2 server nodes, the Nav2Stack composite, 14 action and message types |
 
@@ -90,7 +90,7 @@ package MyRobot {
 | `part def` | Node class |
 | `part` usage | Node instance |
 | `interface def` (`TopicConnection`, `ServiceBinding`, `ActionBinding`) | Topic, service, or action binding between two ports |
-| `connection def` (`StaticTransform`, `DynamicTransform`) | TF2 transform between two frames |
+| `connection def` (`StaticTransform`, `DynamicTransform`) | TF2 transform between two frames, with the node that broadcasts it |
 | `state def` with `transition` | Lifecycle state machine |
 | `attribute def` | Parameter type |
 

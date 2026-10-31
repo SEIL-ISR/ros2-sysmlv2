@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `StaticTransform` and `DynamicTransform` gain the reference feature
+  `broadcaster : Node`, the node that sends the transform. A model sets it at
+  each transform usage by reference, the way the two ends reference their
+  frames: `ref part :>> broadcaster ::> sensors.lidar.driver;`. The two
+  transforms of `StandardFrameTree` leave it to the model that uses the tree,
+  which redefines them where the broadcasting node's name resolves.
+- `tf2.sysml` imports `ros2_sysmlv2_lifecycle` for `Node`.
+
 ## 0.1.2 (2026-10-29)
 
 - Add `StringMessage` for `std_msgs/msg/String` and `TFMessage` for

@@ -17,13 +17,17 @@ library package ros2_sysmlv2_tf2 {
          - tf2_ros: /tf and /tf_static topic conventions
          - geometry_msgs/msg/TransformStamped.msg (already modeled)
 
+       Each transform names the node that broadcasts it in its reference
+       feature broadcaster, set at the transform usage.
+
        Dependency: ros2_sysmlv2_foundation, ros2_sysmlv2_geometry_msgs,
-                   ros2_sysmlv2_comm. */
+                   ros2_sysmlv2_comm, ros2_sysmlv2_lifecycle. */
 
     private import ScalarValues::*;
     private import ros2_sysmlv2_foundation::*;
     private import ros2_sysmlv2_geometry_msgs::*;
     private import ros2_sysmlv2_comm::*;
+    private import ros2_sysmlv2_lifecycle::*;
 
     // ===============================================================
     // TF message
@@ -58,7 +62,8 @@ library package ros2_sysmlv2_tf2 {
     // Transform connection definitions
     // A transform connects a parent frame to a child frame.
     // Static transforms are published once (latched); dynamic transforms
-    // are published continuously at a variable rate.
+    // are published continuously at a variable rate. The node that
+    // broadcasts a transform is its reference feature broadcaster.
     // ===============================================================
 
     connection def StaticTransform {
@@ -67,17 +72,21 @@ library package ros2_sysmlv2_tf2 {
                Does not change over time (e.g., sensor mount offsets).
 
                Maps to tf2_ros.StaticTransformBroadcaster.
-               The transform attribute holds the concrete geometric offset.
+               The transform item holds the concrete geometric offset.
+               The broadcaster is the node that sends the transform,
+               referenced the way the two ends reference their frames.
 
                Usage:
                  connection : StaticTransform
                      connect baseLink to cameraFrame {
-                         :>> transform { ... }
+                         ref part :>> broadcaster ::> camera.driver;
+                         item :>> transform { ... }
                      } */
 
         end parent : CoordinateFrame;
         end child : CoordinateFrame;
         item transform : TransformStamped;
+        ref part broadcaster : Node;
     }
 
     connection def DynamicTransform {
@@ -86,13 +95,17 @@ library package ros2_sysmlv2_tf2 {
                Changes as the robot moves (e.g., odometry, localization).
 
                Maps to tf2_ros.TransformBroadcaster.
+               The broadcaster is the node that sends the transform.
 
                Usage:
                  connection : DynamicTransform
-                     connect odomFrame to baseLinkFrame; */
+                     connect odomFrame to baseLinkFrame {
+                         ref part :>> broadcaster ::> localizer;
+                     } */
 
         end parent : CoordinateFrame;
         end child : CoordinateFrame;
+        ref part broadcaster : Node;
     }
 
     // ===============================================================
@@ -150,9 +163,21 @@ library package ros2_sysmlv2_tf2 {
                  - map->odom: updated by global localizer (AMCL)
                  - odom->base_link: updated by odometry source
 
+               The two transforms leave their broadcaster to the model
+               that uses the tree, which redefines them from a scope where
+               the broadcasting node's name resolves.
+
                Usage:
                  part def MyRobot {
-                     part frames : StandardFrameTree;
+                     part localizer : MyLocalizer;
+                     part frames : StandardFrameTree {
+                         connection :>> mapToOdom {
+                             ref part :>> broadcaster ::> localizer;
+                         }
+                         connection :>> odomToBaseLink {
+                             ref part :>> broadcaster ::> localizer;
+                         }
+                     }
                      // Add sensor frames connected to base_link
                  } */
 
