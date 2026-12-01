@@ -6,7 +6,7 @@
 
 The first SysML v2 domain library for ROS2 robotics system architectures.
 
-**185 definitions** across **17 source files** covering message types, communication patterns, lifecycle, deployment, TF2, parameters, node archetypes, and the Nav2 navigation stack.
+**197 definitions** across **18 source files** covering message types, communication patterns, lifecycle, deployment, TF2, parameters, node archetypes, the Nav2 navigation stack, and the requirements ROS2 itself defines with their verification.
 
 ## Overview
 
@@ -78,6 +78,7 @@ package MyRobot {
 | TF2 | `tf2.sysml` | 8 | TFMessage, CoordinateFrame, StaticTransform, DynamicTransform (each naming its broadcasting node), REP 105 frames |
 | Archetypes | `archetypes.sysml` | 8 | 8 abstract node patterns (SensorDriver, Controller, Planner, etc.) |
 | Nav2 | `nav2.sysml` | 29 | 14 Nav2 server nodes, the Nav2Stack composite, 14 action and message types |
+| Requirements | `requirements.sysml` | 12 | 4 requirement definitions, each with its verification definition, their 3 rules, and LifecycleStateKind |
 
 ## Mapping conventions
 
@@ -93,12 +94,44 @@ package MyRobot {
 | `connection def` (`StaticTransform`, `DynamicTransform`) | TF2 transform between two frames, with the node that broadcasts it |
 | `state def` with `transition` | Lifecycle state machine |
 | `attribute def` | Parameter type |
+| `requirement def` with `subject` and `require constraint` | A property ROS2 defines, stated on a connection, a node, or a parameter |
+| `verification def` with `VerificationMethod` metadata | How a tool verifies it: on the model before code is generated, or on the running graph |
 
 Each endpoint kind has a port definition of its own, so a tool selects publishers, subscribers, servers, and clients by specialization alone. The subscriber and client definitions are not written as conjugates (`~TopicPublisher`): in KerML a conjugated port definition specializes its original, so a tool that selects by specialization would take a subscriber for a publisher. Each pair has the same features, with every `in` and `out` reversed.
 
 The three port relations are interface definitions, the SysML v2 construct for a connection whose ends are ports. A usage is written with either keyword, `connection : TopicConnection connect a.scanPub to b.scanSub;` or `interface : TopicConnection connect a.scanPub to b.scanSub;`, and a user subtype specializes it, for example `interface def ScanTopic :> TopicConnection;`. The transforms are connection definitions, since frames are parts.
 
 Each port states its own topic name, message type, and QoS profile, as a node does in its code. The two ends of a topic connection agree when they have the same topic name after namespace resolution, the same message type, and compatible QoS. `syside check` reports an end connected to a port of the wrong role, `QoSCompatible` states the QoS rule, and the doc comment of `TopicConnection` says where the companion pipeline checks the rest.
+
+## Requirements and verification
+
+`requirements.sysml` holds the requirements that ROS2 itself defines and that a tool can check, each with a verification definition. A model states them on its own elements, at package level, and sets each bound at the usage:
+
+```sysml
+part robot : MyRobot;
+
+satisfy requirement scanCompatible : TopicQoSCompatibility by robot.lidarToCostmap;
+
+satisfy requirement lidarActive : LifecycleStateHeld by robot.lidar {
+    :>> requiredState = LifecycleStateKind::Active;
+}
+
+verification lidarActiveCheck : LifecycleStateVerification {
+    subject :>> managedNode = robot.lidar;
+    objective {
+        verify lidarActive;
+    }
+}
+```
+
+| Requirement | Subject | Verified | Rule |
+|-------------|---------|----------|------|
+| `TopicQoSCompatibility` | `TopicConnection` | on the model and on the running graph | `DdsQoSCompatible`, the rule of `rmw_dds_common`, which the DDS middlewares use; `rmw_zenoh_cpp` connects every pair, so a fail there says the pair would not connect on DDS |
+| `TopicDeadlineKept` | `TopicConnection` | on the running graph | no deadline missed at an end whose profile pins one |
+| `LifecycleStateHeld` | `LifecycleNode` | on the running graph | the state the node's `~/get_state` service returns is the required `LifecycleStateKind` |
+| `ParameterInRange` | `DeclaredParameter` | on the model | the default lies within the descriptor's range by the rule both `rclcpp` and `rclpy` accept (`InIntegerRange`, `InFloatingPointRange`) |
+
+A verification returns a `VerdictKind`: pass, fail, inconclusive, or error. A value the model leaves open, or an observation that never arrived, gives inconclusive, never pass. Syside evaluates the rules when every argument is bound, but it does not carry a requirement's subject into the subject's features, so a tool resolves the subject itself and evaluates the rule on the values it reads there.
 
 ## Field names
 
@@ -124,6 +157,7 @@ All definitions are validated against actual ROS2 Jazzy source code:
 - **Communication**: against `rclpy/qos.py`, `rclpy/node.py`, `rmw/qos_profiles.h`
 - **Lifecycle**: against `lifecycle_msgs/msg/State.msg`, `Transition.msg`, `rcl_lifecycle/src/default_state_machine.c`, `rclpy/lifecycle/node.py`
 - **Parameters**: against `rcl_interfaces/msg/ParameterDescriptor.msg`, `ParameterType.msg`
+- **Requirements**: the QoS rule case by case against `rmw_dds_common` `qos_profile_check_compatible()`, the range rules against `rclcpp` `__check_parameter_value_in_range()` and `rclpy` `_apply_integer_range()` and `_apply_floating_point_range()`, the lifecycle states against `lifecycle_msgs/msg/State.msg`
 - **Nav2 nodes**: against Nav2 Jazzy server node C++ source (class inheritance, topic names, action servers)
 - **Nav2 action and message types**: field by field against the `nav2_msgs` `.action` and `.msg` files (names after the renames above, types, arrays)
 

@@ -14,6 +14,7 @@ ros2_sysmlv2/lifecycle.sysml
 ros2_sysmlv2/nav2.sysml
 ros2_sysmlv2/nav_msgs.sysml
 ros2_sysmlv2/params.sysml
+ros2_sysmlv2/requirements.sysml
 ros2_sysmlv2/sensor_msgs.sysml
 ros2_sysmlv2/shape_msgs.sysml
 ros2_sysmlv2/std_msgs.sysml

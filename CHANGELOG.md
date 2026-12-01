@@ -9,6 +9,25 @@
   transforms of `StandardFrameTree` leave it to the model that uses the tree,
   which redefines them where the broadcasting node's name resolves.
 - `tf2.sysml` imports `ros2_sysmlv2_lifecycle` for `Node`.
+- New package `ros2_sysmlv2_requirements` (`requirements.sysml`) with the
+  requirements that ROS2 itself defines and a tool can check, each with a
+  verification definition that names its method by the standard
+  `VerificationMethod` metadata and returns a `VerdictKind`:
+  `TopicQoSCompatibility` on a `TopicConnection`, verified on the model and
+  on the running graph; `TopicDeadlineKept` on a `TopicConnection`, verified
+  on the running graph; `LifecycleStateHeld` on a `LifecycleNode`, verified
+  on the running graph through the node's `~/get_state` service;
+  `ParameterInRange` on a `DeclaredParameter`, verified on the model.
+- `DdsQoSCompatible` states the whole QoS rule of `rmw_dds_common`, which the
+  DDS middlewares use: `QoSCompatible` on reliability and durability, and
+  deadline, liveliness kind, and lease duration. Its doc says what
+  `rmw_zenoh_cpp` does with the same pair. It sits beside `QoSCompatible`,
+  which is unchanged and still evaluates on the presets: the presets leave
+  deadline and lease open, and the whole rule needs them bound.
+- `InIntegerRange` and `InFloatingPointRange` state the values both client
+  libraries accept for a parameter range, which is the rule of `rclcpp`;
+  `rclpy` accepts every such value.
+- `LifecycleStateKind` lists the states of `lifecycle_msgs/msg/State.msg`.
 
 ## 0.1.2 (2026-10-29)
 

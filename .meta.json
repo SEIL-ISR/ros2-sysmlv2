@@ -16,7 +16,8 @@
     "ros2_sysmlv2_diagnostic_msgs": "ros2_sysmlv2/diagnostic_msgs.sysml",
     "ros2_sysmlv2_shape_msgs": "ros2_sysmlv2/shape_msgs.sysml",
     "ros2_sysmlv2_action_msgs": "ros2_sysmlv2/action_msgs.sysml",
-    "ros2_sysmlv2_visualization_msgs": "ros2_sysmlv2/visualization_msgs.sysml"
+    "ros2_sysmlv2_visualization_msgs": "ros2_sysmlv2/visualization_msgs.sysml",
+    "ros2_sysmlv2_requirements": "ros2_sysmlv2/requirements.sysml"
   },
   "created": "2026-04-09T23:05:22.916719000Z",
   "metamodel": "https://www.omg.org/spec/SysML/20250201",
@@ -86,6 +87,10 @@
       "algorithm": "NONE"
     },
     "ros2_sysmlv2/visualization_msgs.sysml": {
+      "value": "",
+      "algorithm": "NONE"
+    },
+    "ros2_sysmlv2/requirements.sysml": {
       "value": "",
       "algorithm": "NONE"
     }
